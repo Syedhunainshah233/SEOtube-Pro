@@ -1,0 +1,90 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+android {
+    namespace = "com.seotubepro.app"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.seotubepro.app"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0.0"
+
+        // Optional: a YouTube Data API key baked in at build time (GitHub secret YT_API_KEY).
+        // Users can also paste their own key in Settings.
+        val ytKey = System.getenv("YT_API_KEY") ?: (project.findProperty("YT_API_KEY") as String?) ?: ""
+        buildConfigField("String", "YT_API_KEY", "\"$ytKey\"")
+    }
+
+    buildTypes {
+        debug {
+            // Google's official TEST ads. Safe to click while testing.
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            buildConfigField("String", "AD_BANNER_TOP", "\"ca-app-pub-3940256099942544/9214589741\"")
+            buildConfigField("String", "AD_BANNER_BOTTOM", "\"ca-app-pub-3940256099942544/9214589741\"")
+            buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-3940256099942544/1033173712\"")
+            buildConfigField("String", "AD_REWARDED_INTERSTITIAL", "\"ca-app-pub-3940256099942544/5354046379\"")
+            buildConfigField("String", "AD_REWARDED", "\"ca-app-pub-3940256099942544/5224354917\"")
+            buildConfigField("String", "AD_NATIVE", "\"ca-app-pub-3940256099942544/2247696110\"")
+            buildConfigField("String", "AD_APP_OPEN", "\"ca-app-pub-3940256099942544/9257395921\"")
+        }
+        release {
+            // Real SEOtube Pro AdMob units.
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-8064134362670148~5706456818"
+            buildConfigField("String", "AD_BANNER_TOP", "\"ca-app-pub-8064134362670148/8315987480\"")
+            buildConfigField("String", "AD_BANNER_BOTTOM", "\"ca-app-pub-8064134362670148/3080293474\"")
+            buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-8064134362670148/4553157248\"")
+            buildConfigField("String", "AD_REWARDED_INTERSTITIAL", "\"ca-app-pub-8064134362670148/8300830568\"")
+            buildConfigField("String", "AD_REWARDED", "\"ca-app-pub-8064134362670148/5674667223\"")
+            buildConfigField("String", "AD_NATIVE", "\"ca-app-pub-8064134362670148/5483095539\"")
+            buildConfigField("String", "AD_APP_OPEN", "\"ca-app-pub-8064134362670148/9667376415\"")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    packaging {
+        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2025.08.00")
+    implementation(composeBom)
+    implementation("androidx.core:core-ktx:1.16.0")
+    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.2")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("androidx.lifecycle:lifecycle-process:2.9.2")
+    implementation("com.google.android.gms:play-services-ads:24.5.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+
+    testImplementation("junit:junit:4.13.2")
+}

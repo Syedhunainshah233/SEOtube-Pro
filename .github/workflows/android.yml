@@ -1,0 +1,54 @@
+name: Android build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Build test APK (debug, Google test ads)
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk SEOtube-Pro-test.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SEOtube-Pro-test-apk
+          path: SEOtube-Pro-test.apk
+
+      - name: Publish test APK as a GitHub release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete test-build --yes --cleanup-tag || true
+          gh release create test-build SEOtube-Pro-test.apk \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "SEOtube Pro test build" \
+            --notes "Debug build with Google test ads, built from ${GITHUB_SHA::7}. Install on Android to test."
