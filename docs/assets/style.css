@@ -94,7 +94,7 @@ h1 .accent { background: linear-gradient(90deg, #ff4d58, var(--red)); -webkit-ba
 .hero-note { margin-top: 16px; font-size: .85rem; color: var(--muted); }
 .hero-art { position: relative; display: grid; place-items: center; }
 .hero-art img {
-  width: min(380px, 100%); filter: drop-shadow(0 20px 60px rgba(255, 30, 45, .45));
+  width: min(380px, 100%); height: auto; filter: drop-shadow(0 20px 60px rgba(255, 30, 45, .45));
   animation: float 6s ease-in-out infinite;
 }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
@@ -194,7 +194,7 @@ footer { border-top: 1px solid var(--border); padding: 36px 0; color: var(--mute
 @media (max-width: 900px) {
   .hero-grid, .score-wrap { grid-template-columns: 1fr; }
   .hero-art { order: -1; }
-  .hero-art img { width: 220px; }
+  .hero-art img { width: 200px; height: auto; }
   .grid-3 { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 720px) {
