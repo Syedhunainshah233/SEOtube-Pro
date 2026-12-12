@@ -18,6 +18,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Star
+import com.seotubepro.app.R
+import com.seotubepro.app.ui.components.HeroCard
+import com.seotubepro.app.ui.components.NumberDot
+import com.seotubepro.app.ui.components.appear
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -86,26 +92,35 @@ fun ChecklistScreen(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        HeroCard(
+            title = "Rank higher checklists",
+            subtitle = "Exact limits and ranking signals for every platform, updated for 2026.",
+            badge = "2026 rules",
+            iconRes = R.drawable.app_logo,
+            modifier = Modifier.appear(0),
+        )
         BannerAd(BuildConfig.AD_BANNER_TOP)
-        PlatformSelector(platform, { platform = it })
-        Notice(Checklists.summary(platform), Neon.Red)
+        PlatformSelector(platform, { platform = it }, Modifier.appear(1))
+        Notice(Checklists.summary(platform), Neon.Red, Modifier.appear(2))
 
-        SectionCard(title = "${platform.label} SEO checklist", subtitle = "Official = from the platform's own help or announcements") {
+        SectionCard(
+            title = "${platform.label} SEO checklist",
+            subtitle = "Official = from the platform's own help or announcements",
+            icon = Icons.Filled.CheckCircle,
+            modifier = Modifier.appear(3),
+        ) {
             Checklists.forPlatform(platform).forEachIndexed { i, item ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
-                    Box(
-                        Modifier.size(26.dp).clip(CircleShape).background(Neon.Red.copy(alpha = 0.18f)),
-                        contentAlignment = Alignment.Center,
-                    ) { Text("${i + 1}", color = Neon.Red, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+                    NumberDot(i + 1)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(item.title, style = MaterialTheme.typography.titleSmall, color = Neon.Text, modifier = Modifier.weight(1f, fill = false))
                             Spacer(Modifier.width(6.dp))
-                            val (badge, color) = if (item.official) "Official" to Neon.Good else "Tip" to Neon.Gold
+                            val (badge, color) = if (item.official) "Official" to Neon.Good else "Tip" to androidx.compose.ui.graphics.Color(0xFFB45309)
                             Text(
                                 badge,
                                 fontSize = 10.sp,
@@ -124,7 +139,12 @@ fun ChecklistScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        SectionCard(title = "Pro growth tips", subtitle = "Extra tactics for ${platform.label}") {
+        SectionCard(
+            title = "Pro growth tips",
+            subtitle = "Extra tactics for ${platform.label}",
+            icon = Icons.Filled.Star,
+            modifier = Modifier.appear(4),
+        ) {
             if (unlocked) {
                 proTips[platform].orEmpty().forEach { tip ->
                     Text("• $tip", style = MaterialTheme.typography.bodyMedium, color = Neon.Text, modifier = Modifier.padding(vertical = 4.dp))

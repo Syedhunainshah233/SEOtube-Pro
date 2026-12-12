@@ -34,6 +34,7 @@ import kotlinx.coroutines.delay
 /** Adaptive banner. Renders nothing until the Mobile Ads SDK is ready. */
 @Composable
 fun BannerAd(adUnitId: String, modifier: Modifier = Modifier) {
+    if (!AdsManager.adsEnabled) return
     var ready by remember { mutableStateOf(AdsManager.isInitialized) }
     LaunchedEffect(Unit) {
         while (!AdsManager.isInitialized) delay(500)
@@ -58,6 +59,7 @@ fun BannerAd(adUnitId: String, modifier: Modifier = Modifier) {
 /** Native ad styled to match the app's cards. Hidden if no ad loads. */
 @Composable
 fun NativeAdCard(adUnitId: String, modifier: Modifier = Modifier) {
+    if (!AdsManager.adsEnabled) return
     val context = LocalContext.current
     var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
     LaunchedEffect(adUnitId) {

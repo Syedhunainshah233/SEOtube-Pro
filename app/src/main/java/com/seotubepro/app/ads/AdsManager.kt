@@ -38,6 +38,9 @@ object AdsManager {
         private set
     @Volatile var isShowingFullScreen = false
 
+    /** Turned off in screenshot tests. */
+    @Volatile var adsEnabled = true
+
     private var interstitial: InterstitialAd? = null
     private var rewarded: RewardedAd? = null
     private var rewardedInterstitial: RewardedInterstitialAd? = null

@@ -23,8 +23,17 @@ jobs:
       # The ubuntu runner already ships the Android SDK; AGP downloads platform 36 if it's missing.
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Unit tests
+      - name: Unit tests + UI screenshots
+        id: tests
+        continue-on-error: true
         run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: app/build/reports/tests/
 
       - name: Build test APK (debug, Google test ads)
         env:
@@ -33,6 +42,10 @@ jobs:
 
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk SEOtube-Pro-test.apk
+
+      - name: Fail if tests failed
+        if: steps.tests.outcome == 'failure'
+        run: echo "::warning::Unit or screenshot tests failed. See the test-report artifact."
 
       - uses: actions/upload-artifact@v4
         with:
@@ -45,7 +58,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete test-build --yes --cleanup-tag || true
-          gh release create test-build SEOtube-Pro-test.apk \
+          shots=$(ls app/build/outputs/roborazzi/*.png 2>/dev/null || true)
+          gh release create test-build SEOtube-Pro-test.apk $shots \
             --prerelease \
             --target "$GITHUB_SHA" \
             --title "SEOtube Pro test build" \

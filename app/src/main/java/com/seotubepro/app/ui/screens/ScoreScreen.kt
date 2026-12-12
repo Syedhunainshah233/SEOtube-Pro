@@ -16,6 +16,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.ui.platform.testTag
+import com.seotubepro.app.R
+import com.seotubepro.app.ui.components.HeroCard
+import com.seotubepro.app.ui.components.appear
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +36,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -172,11 +183,23 @@ fun ScoreScreen(
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(scroll)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SectionCard(title = "Check a video", subtitle = "Paste a YouTube link for an automatic score, or fill in the details for any platform.") {
-            NeonTextField(url, { url = it }, "Video link", placeholder = "https://youtu.be/...", keyboardType = KeyboardType.Uri)
+        HeroCard(
+            title = "Check your video's SEO",
+            subtitle = "Paste a YouTube link for an instant score, or fill in details for any platform.",
+            badge = "Score 0-100",
+            iconRes = R.drawable.app_logo,
+            modifier = Modifier.appear(0),
+        )
+        SectionCard(
+            title = "Paste a video link",
+            subtitle = "YouTube links are scored automatically",
+            icon = Icons.Filled.Search,
+            modifier = Modifier.appear(1),
+        ) {
+            NeonTextField(url, { url = it }, "Video link", placeholder = "https://youtu.be/...", keyboardType = KeyboardType.Uri, leadingIcon = Icons.Filled.PlayArrow)
             Spacer(Modifier.height(12.dp))
             if (loading) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -197,7 +220,12 @@ fun ScoreScreen(
             }
         }
 
-        SectionCard(title = "Video details", subtitle = fetchedFrom?.let { "Loaded from YouTube · $it" }) {
+        SectionCard(
+            title = "Video details",
+            subtitle = fetchedFrom?.let { "Loaded from YouTube · $it" } ?: "Fill what you have; empty parts are skipped",
+            icon = Icons.Filled.Edit,
+            modifier = Modifier.appear(2),
+        ) {
             PlatformSelector(platform, { platform = it; result = null })
             Spacer(Modifier.height(12.dp))
             NeonTextField(keyword, { keyword = it }, "Focus keyword", placeholder = "e.g. gta 6 tips")
@@ -223,13 +251,13 @@ fun ScoreScreen(
                 SwitchRow("Captions uploaded", captions) { captions = it }
                 SwitchRow("Uploaded in HD", hd) { hd = it }
             } else {
-                Text("Checklist", style = MaterialTheme.typography.titleSmall, color = Neon.Muted)
+                Text("Quick checklist", style = MaterialTheme.typography.titleSmall, color = Neon.Text)
                 SelfCheck.entries.forEach { c ->
                     CheckRow(c.label, c in checks) { on -> checks = if (on) checks + c else checks - c }
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text("Stats (optional, adds engagement score)", style = MaterialTheme.typography.titleSmall, color = Neon.Muted)
+            Text("Stats (optional, adds engagement score)", style = MaterialTheme.typography.titleSmall, color = Neon.Text)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NeonTextField(views, { views = it }, "Views", Modifier.weight(1f), keyboardType = KeyboardType.Number)
@@ -237,20 +265,28 @@ fun ScoreScreen(
                 NeonTextField(comments, { comments = it }, "Comments", Modifier.weight(1f), keyboardType = KeyboardType.Number)
             }
             Spacer(Modifier.height(14.dp))
-            NeonButton("Calculate score", { calculate() }, Modifier.fillMaxWidth(), icon = Icons.Filled.Star)
+            NeonButton("Calculate score", { calculate() }, Modifier.fillMaxWidth().testTag("calc_btn"), icon = Icons.Filled.Star)
         }
 
         val r = result
         AnimatedVisibility(visible = r != null, enter = fadeIn() + slideInVertically { it / 6 }) {
             if (r != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    SectionCard {
+                    SectionCard(Modifier.appear(0)) {
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(r.scoreName, style = MaterialTheme.typography.titleMedium, color = Neon.Muted)
                             Spacer(Modifier.height(10.dp))
                             ScoreRing(r.score)
                             Spacer(Modifier.height(8.dp))
-                            Text(r.label, style = MaterialTheme.typography.headlineSmall, color = scoreColor(r.score))
+                            Text(
+                                r.label,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Color.White,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(scoreColor(r.score))
+                                    .padding(horizontal = 18.dp, vertical = 6.dp),
+                            )
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 "This score checks how well the video is optimized. Ranking also depends on watch time, competition and your channel, so no score can guarantee a top spot.",

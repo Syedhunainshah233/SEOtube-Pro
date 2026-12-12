@@ -17,6 +17,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.ui.platform.testTag
+import com.seotubepro.app.R
+import com.seotubepro.app.ui.components.HeroCard
+import com.seotubepro.app.ui.components.appear
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,17 +99,29 @@ fun GenerateScreen(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SectionCard(title = "Generate SEO content", subtitle = "Titles, description, hashtags and tags that follow each platform's rules.") {
+        HeroCard(
+            title = "Create viral SEO content",
+            subtitle = "Titles, captions, hashtags and tags that follow each platform's rules.",
+            badge = "AI-free · instant",
+            iconRes = R.drawable.app_logo,
+            modifier = Modifier.appear(0),
+        )
+        SectionCard(
+            title = "What's your video about?",
+            subtitle = "Pick a platform and add your keyword",
+            icon = Icons.Filled.Edit,
+            modifier = Modifier.appear(1),
+        ) {
             PlatformSelector(platform, { platform = it; result = null })
-            Spacer(Modifier.height(12.dp))
-            NeonTextField(topic, { topic = it }, "Video topic", placeholder = "e.g. GTA 6 gameplay secrets")
-            Spacer(Modifier.height(8.dp))
-            NeonTextField(keyword, { keyword = it }, "Focus keyword", placeholder = "e.g. gta 6 tips")
-            Spacer(Modifier.height(8.dp))
-            NeonTextField(extra, { extra = it }, "Extra keywords (comma separated, optional)", placeholder = "e.g. vice city, rockstar")
+            Spacer(Modifier.height(10.dp))
+            NeonTextField(topic, { topic = it }, "Video topic", placeholder = "e.g. GTA 6 gameplay secrets", leadingIcon = Icons.Filled.PlayArrow)
+            Spacer(Modifier.height(10.dp))
+            NeonTextField(keyword, { keyword = it }, "Focus keyword", placeholder = "e.g. gta 6 tips", leadingIcon = Icons.Filled.Search)
+            Spacer(Modifier.height(10.dp))
+            NeonTextField(extra, { extra = it }, "Extra keywords (optional)", placeholder = "vice city, rockstar", leadingIcon = Icons.Filled.List)
             Spacer(Modifier.height(12.dp))
             Text("Tone", style = MaterialTheme.typography.titleSmall, color = Neon.Muted)
             Spacer(Modifier.height(6.dp))
@@ -110,7 +133,7 @@ fun GenerateScreen(modifier: Modifier = Modifier) {
                 Notice(it, Neon.Bad)
             }
             Spacer(Modifier.height(14.dp))
-            NeonButton("Generate", { run(0) }, Modifier.fillMaxWidth(), icon = Icons.Filled.Create)
+            NeonButton("Generate content", { run(0) }, Modifier.fillMaxWidth().testTag("generate_btn"), icon = Icons.Filled.Create)
         }
 
         val r = result
@@ -118,7 +141,7 @@ fun GenerateScreen(modifier: Modifier = Modifier) {
             if (r != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     val titles = r.titles + bonusTitles
-                    CopyBlock("Title ideas", titles.mapIndexed { i, s -> "${i + 1}. $s" }.joinToString("\n"))
+                    CopyBlock("Title ideas", titles.mapIndexed { i, s -> "${i + 1}. $s" }.joinToString("\n"), Modifier.appear(0), Icons.Filled.Star)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         NeonButton(
                             "New set", { run(variant + 1) }, Modifier.weight(1f),
@@ -144,12 +167,12 @@ fun GenerateScreen(modifier: Modifier = Modifier) {
                             Modifier.weight(1f), secondary = true, icon = Icons.Filled.Star,
                         )
                     }
-                    CopyBlock(if (platform.isYouTube) "Description" else "Caption", r.description)
-                    CopyBlock("Hashtags (${r.hashtags.size})", r.hashtags.joinToString(" "))
-                    if (r.tags.isNotEmpty()) CopyBlock("Tags", r.tags.joinToString(", "))
-                    CopyBlock("Hook lines (first 3 seconds)", r.hooks.joinToString("\n") { "• $it" })
-                    CopyBlock("Thumbnail / cover text", r.thumbnailTexts.joinToString("\n") { "• $it" })
-                    r.altText?.let { CopyBlock("Alt text", it) }
+                    CopyBlock(if (platform.isYouTube) "Description" else "Caption", r.description, Modifier.appear(2), Icons.Filled.Edit)
+                    CopyBlock("Hashtags (${r.hashtags.size})", r.hashtags.joinToString(" "), Modifier.appear(3), Icons.Filled.Share)
+                    if (r.tags.isNotEmpty()) CopyBlock("Tags", r.tags.joinToString(", "), Modifier.appear(4), Icons.Filled.List)
+                    CopyBlock("Hook lines (first 3 seconds)", r.hooks.joinToString("\n") { "• $it" }, Modifier.appear(5), Icons.Filled.PlayArrow)
+                    CopyBlock("Thumbnail / cover text", r.thumbnailTexts.joinToString("\n") { "• $it" }, Modifier.appear(6), Icons.Filled.Face)
+                    r.altText?.let { CopyBlock("Alt text", it, Modifier.appear(7), Icons.Filled.Info) }
                     Notice("Tip: tap Score after posting to check your video. Generated text is a starting point; edit it to match your video.")
                     NativeAdCard(BuildConfig.AD_NATIVE)
                 }

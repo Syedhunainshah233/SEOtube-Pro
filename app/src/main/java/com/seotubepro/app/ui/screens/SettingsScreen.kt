@@ -19,6 +19,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
+import com.seotubepro.app.ui.components.HeroCard
+import com.seotubepro.app.ui.components.appear
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -50,10 +55,22 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SectionCard(title = "YouTube API key", subtitle = "Needed only for \"Fetch & score\" with a YouTube link") {
+        HeroCard(
+            title = "Settings",
+            subtitle = "Your API key, privacy and app info.",
+            badge = "SEOtube Pro",
+            iconRes = R.drawable.app_logo,
+            modifier = Modifier.appear(0),
+        )
+        SectionCard(
+            title = "YouTube API key",
+            subtitle = "Needed only for \"Fetch & score\" with a YouTube link",
+            icon = Icons.Filled.Lock,
+            modifier = Modifier.appear(1),
+        ) {
             if (prefs.hasBuiltInKey) {
                 Notice("This build already includes an API key. Add your own only if you hit the daily limit.", Neon.Good)
                 Spacer(Modifier.height(10.dp))
@@ -79,7 +96,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             NeonButton("Open Google Cloud Console", { uri.openUri("https://console.cloud.google.com/apis/library/youtube.googleapis.com") }, Modifier.fillMaxWidth(), secondary = true)
         }
 
-        SectionCard(title = "About") {
+        SectionCard(title = "About", icon = Icons.Filled.Info, modifier = Modifier.appear(2)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(painterResource(R.drawable.app_logo), contentDescription = "SEOtube Pro logo", modifier = Modifier.size(96.dp))
                 Spacer(Modifier.height(8.dp))
