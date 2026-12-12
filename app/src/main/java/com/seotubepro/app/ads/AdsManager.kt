@@ -30,8 +30,8 @@ object AdsManager {
     private const val TAG = "AdsManager"
 
     /** Show an interstitial after every Nth action, and never more often than this gap. */
-    private const val INTERSTITIAL_EVERY = 3
-    private const val INTERSTITIAL_MIN_GAP_MS = 60_000L
+    private const val INTERSTITIAL_EVERY = 1
+    private const val INTERSTITIAL_MIN_GAP_MS = 0L
 
     private val started = AtomicBoolean(false)
     @Volatile var isInitialized = false
@@ -140,8 +140,8 @@ object AdsManager {
     }
 
     /**
-     * Counts a completed action (score or generate). Every 3rd action shows an interstitial,
-     * at most once per minute. [onDone] always runs, ad or not.
+     * Counts a completed action (score or generate). Every action shows an interstitial when one is loaded,
+     * as the owner asked. [onDone] always runs, ad or not.
      */
     fun onActionCompleted(activity: Activity?, onDone: () -> Unit = {}) {
         actionCount++
