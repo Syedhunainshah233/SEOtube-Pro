@@ -80,12 +80,14 @@ class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h2800dp-xxhdpi")
     fun scoreSurvivesTabSwitch() {
         show(1)
         compose.onNodeWithText("Focus keyword").performTextInput("gta 6 tips")
         compose.onNodeWithText("Title").performTextInput("GTA 6 Tips: 7 Secrets Nobody Tells You")
         compose.onNodeWithTag("calc_btn").performClick()
         compose.mainClock.advanceTimeBy(2500)
+        compose.onNodeWithText("Optimization score").assertExists()
         compose.onNodeWithContentDescription("Checklist").performClick()
         compose.mainClock.advanceTimeBy(1500)
         compose.onNodeWithContentDescription("Score").performClick()
