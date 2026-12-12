@@ -13,7 +13,7 @@ class Prefs(context: Context) {
 
     /** The key used for requests: the user's own key, or the one built into the app. */
     val effectiveApiKey: String
-        get() = userApiKey.ifBlank { BuildConfig.YT_API_KEY }
+        get() = BuildConfig.YT_API_KEY
 
     val hasBuiltInKey: Boolean get() = BuildConfig.YT_API_KEY.isNotBlank()
 

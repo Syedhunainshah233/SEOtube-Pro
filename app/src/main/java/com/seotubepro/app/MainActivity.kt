@@ -166,7 +166,7 @@ internal fun AppRoot(
                 stateHolder.SaveableStateProvider(tab) {
                     when (tab) {
                         0 -> GenerateScreen()
-                        1 -> ScoreScreen(sharedUrl, onSharedUrlConsumed, onOpenSettings = { selected = 3 })
+                        1 -> ScoreScreen(sharedUrl, onSharedUrlConsumed)
                         2 -> ChecklistScreen()
                         else -> SettingsScreen()
                     }

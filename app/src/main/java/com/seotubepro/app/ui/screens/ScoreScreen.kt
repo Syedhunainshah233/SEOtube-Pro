@@ -20,6 +20,8 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import com.seotubepro.app.R
 import com.seotubepro.app.ui.components.HeroCard
 import com.seotubepro.app.ui.components.appear
@@ -75,7 +77,6 @@ import kotlinx.coroutines.launch
 fun ScoreScreen(
     sharedUrl: String?,
     onSharedUrlConsumed: () -> Unit,
-    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -103,6 +104,7 @@ fun ScoreScreen(
     var message by remember { mutableStateOf<Pair<String, Boolean>?>(null) } // text, isError
     var fetchedFrom by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<ScoreResult?>(null) }
+    var resultY by remember { mutableStateOf(0) }
 
     fun calculate() {
         focus.clearFocus()
@@ -123,7 +125,10 @@ fun ScoreScreen(
         )
         result = SeoScorer.score(input)
         AdsManager.onActionCompleted(context.findActivity())
-        scope.launch { scroll.animateScrollTo(scroll.maxValue) }
+        scope.launch {
+            kotlinx.coroutines.delay(60)
+            scroll.animateScrollTo(resultY.coerceAtLeast(0))
+        }
     }
 
     fun fetch() {
@@ -142,7 +147,7 @@ fun ScoreScreen(
         }
         val key = prefs.effectiveApiKey
         if (key.isBlank()) {
-            message = "Add your free YouTube API key in Settings to score any YouTube link. You can still fill the fields below by hand." to true
+            message = "Link check is not available right now. You can still fill the details below by hand." to true
             return
         }
         loading = true
@@ -163,7 +168,7 @@ fun ScoreScreen(
                 hd = v.isHd
                 fetchedFrom = v.channelTitle
                 if (keyword.isBlank()) keyword = SeoText.words(v.title).filter { it.length > 2 }.take(2).joinToString(" ")
-                message = "Loaded \"${v.title}\" by ${v.channelTitle}. Check the focus keyword, then see your score below." to false
+                message = "Loaded \"${v.title}\" by ${v.channelTitle}. Your score is below; the video details follow it." to false
                 calculate()
             }.onFailure { e ->
                 message = (e.message ?: "Could not load the video.") to true
@@ -213,13 +218,44 @@ fun ScoreScreen(
             message?.let { (text, isError) ->
                 Spacer(Modifier.height(10.dp))
                 Notice(text, if (isError) Neon.Bad else Neon.Gold)
-                if (isError && text.contains("Settings")) {
-                    Spacer(Modifier.height(8.dp))
-                    NeonButton("Open Settings", onOpenSettings, Modifier.fillMaxWidth(), secondary = true)
-                }
             }
         }
 
+        val r = result
+        AnimatedVisibility(visible = r != null, modifier = Modifier.onGloballyPositioned { resultY = it.positionInParent().y.toInt() }, enter = fadeIn() + slideInVertically { it / 6 }) {
+            if (r != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    SectionCard(Modifier.appear(0)) {
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(r.scoreName, style = MaterialTheme.typography.titleMedium, color = Neon.Muted)
+                            Spacer(Modifier.height(10.dp))
+                            ScoreRing(r.score)
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                r.label,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Color.White,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(scoreColor(r.score))
+                                    .padding(horizontal = 18.dp, vertical = 6.dp),
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                "This score checks how well the video is optimized. Ranking also depends on watch time, competition and your channel, so no score can guarantee a top spot.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Neon.Muted,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        HorizontalDivider(color = Neon.Border)
+                        r.items.forEach { ScoreItemRow(it) }
+                    }
+                    NativeAdCard(BuildConfig.AD_NATIVE)
+                }
+            }
+        }
         SectionCard(
             title = "Video details",
             subtitle = fetchedFrom?.let { "Loaded from YouTube · $it" } ?: "Fill what you have; empty parts are skipped",
@@ -268,41 +304,6 @@ fun ScoreScreen(
             NeonButton("Calculate score", { calculate() }, Modifier.fillMaxWidth().testTag("calc_btn"), icon = Icons.Filled.Star)
         }
 
-        val r = result
-        AnimatedVisibility(visible = r != null, enter = fadeIn() + slideInVertically { it / 6 }) {
-            if (r != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    SectionCard(Modifier.appear(0)) {
-                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(r.scoreName, style = MaterialTheme.typography.titleMedium, color = Neon.Muted)
-                            Spacer(Modifier.height(10.dp))
-                            ScoreRing(r.score)
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                r.label,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = Color.White,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(scoreColor(r.score))
-                                    .padding(horizontal = 18.dp, vertical = 6.dp),
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                "This score checks how well the video is optimized. Ranking also depends on watch time, competition and your channel, so no score can guarantee a top spot.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Neon.Muted,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        HorizontalDivider(color = Neon.Border)
-                        r.items.forEach { ScoreItemRow(it) }
-                    }
-                    NativeAdCard(BuildConfig.AD_NATIVE)
-                }
-            }
-        }
         Spacer(Modifier.height(8.dp))
     }
 }
