@@ -71,6 +71,7 @@ import com.seotubepro.app.ui.components.SectionCard
 import com.seotubepro.app.ui.components.SwitchRow
 import com.seotubepro.app.ui.components.scoreColor
 import com.seotubepro.app.ui.theme.Neon
+import com.seotubepro.app.ui.ScreenMemory
 import kotlinx.coroutines.launch
 
 @Composable
@@ -101,9 +102,9 @@ fun ScoreScreen(
     var checks by remember { mutableStateOf(setOf<SelfCheck>()) }
 
     var loading by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<Pair<String, Boolean>?>(null) } // text, isError
-    var fetchedFrom by remember { mutableStateOf<String?>(null) }
-    var result by remember { mutableStateOf<ScoreResult?>(null) }
+    var message by ScreenMemory.scoreMessage // text, isError
+    var fetchedFrom by ScreenMemory.fetchedFrom
+    var result by ScreenMemory.scoreResult
     var resultY by remember { mutableStateOf(0) }
 
     fun calculate() {

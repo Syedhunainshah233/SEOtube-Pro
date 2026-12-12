@@ -58,6 +58,7 @@ import com.seotubepro.app.ui.components.PillChip
 import com.seotubepro.app.ui.components.PlatformSelector
 import com.seotubepro.app.ui.components.SectionCard
 import com.seotubepro.app.ui.theme.Neon
+import com.seotubepro.app.ui.ScreenMemory
 
 @Composable
 fun GenerateScreen(modifier: Modifier = Modifier) {
@@ -69,8 +70,8 @@ fun GenerateScreen(modifier: Modifier = Modifier) {
     var extra by rememberSaveable { mutableStateOf("") }
     var tone by rememberSaveable { mutableStateOf(Tone.INFORMATIVE) }
     var variant by rememberSaveable { mutableIntStateOf(0) }
-    var result by remember { mutableStateOf<GeneratedContent?>(null) }
-    var bonusTitles by remember { mutableStateOf<List<String>>(emptyList()) }
+    var result by ScreenMemory.generated
+    var bonusTitles by ScreenMemory.bonusTitles
     var error by remember { mutableStateOf<String?>(null) }
 
     fun run(nextVariant: Int) {

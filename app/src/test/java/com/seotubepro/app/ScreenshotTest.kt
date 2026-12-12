@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -31,6 +32,7 @@ class ScreenshotTest {
     @Before
     fun setUp() {
         AdsManager.adsEnabled = false
+        com.seotubepro.app.ui.ScreenMemory.reset()
     }
 
     private fun show(tab: Int) {
@@ -75,5 +77,19 @@ class ScreenshotTest {
         compose.onNodeWithTag("calc_btn").performClick()
         compose.mainClock.advanceTimeBy(2500)
         shot("04-score-result")
+    }
+
+    @Test
+    fun scoreSurvivesTabSwitch() {
+        show(1)
+        compose.onNodeWithText("Focus keyword").performTextInput("gta 6 tips")
+        compose.onNodeWithText("Title").performTextInput("GTA 6 Tips: 7 Secrets Nobody Tells You")
+        compose.onNodeWithTag("calc_btn").performClick()
+        compose.mainClock.advanceTimeBy(2500)
+        compose.onNodeWithContentDescription("Checklist").performClick()
+        compose.mainClock.advanceTimeBy(1500)
+        compose.onNodeWithContentDescription("Score").performClick()
+        compose.mainClock.advanceTimeBy(1500)
+        compose.onNodeWithText("Optimization score").assertExists()
     }
 }
