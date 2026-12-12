@@ -152,7 +152,7 @@ fun ScoreScreen(
         }
         loading = true
         scope.launch {
-            val res = YouTubeApi.fetchVideo(id, key, context.packageName)
+            val res = YouTubeApi.fetchVideo(context, id, key)
             loading = false
             res.onSuccess { v ->
                 platform = if (detected == Platform.YOUTUBE_SHORTS) Platform.YOUTUBE_SHORTS else Platform.YOUTUBE

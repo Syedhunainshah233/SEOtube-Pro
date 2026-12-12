@@ -3,6 +3,7 @@ package com.seotubepro.app.data
 import com.seotubepro.app.seo.SeoText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import android.content.Context
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -27,9 +28,24 @@ data class YouTubeVideo(
 /** Minimal YouTube Data API v3 client: one `videos.list` call (1 quota unit) per check. */
 object YouTubeApi {
 
-    suspend fun fetchVideo(videoId: String, apiKey: String, packageName: String): Result<YouTubeVideo> =
+    /** Cached results are reused for this long, so checking the same video again costs no quota. */
+    private const val CACHE_TTL_MS = 6L * 60 * 60 * 1000
+    private const val CACHE_MAX = 100
+    private const val CACHE_FILE = "yt_video_cache"
+
+    suspend fun fetchVideo(context: Context, videoId: String, apiKey: String): Result<YouTubeVideo> =
         withContext(Dispatchers.IO) {
             runCatching {
+                val cache = context.getSharedPreferences(CACHE_FILE, Context.MODE_PRIVATE)
+                val now = System.currentTimeMillis()
+                val cached = cache.getString(videoId, null)?.let { raw ->
+                    runCatching {
+                        val o = JSONObject(raw)
+                        if (now - o.getLong("t") in 0 until CACHE_TTL_MS) parse(o.getString("b")) else null
+                    }.getOrNull()
+                }
+                if (cached != null) return@runCatching cached
+                val packageName = context.packageName
                 val url = URL(
                     "https://www.googleapis.com/youtube/v3/videos" +
                         "?part=snippet,contentDetails,statistics" +
@@ -47,21 +63,36 @@ object YouTubeApi {
                     val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
                         ?.bufferedReader()?.use { it.readText() } ?: ""
                     if (code !in 200..299) throw IOException(errorMessage(code, body))
-                    parse(body) ?: throw IOException("Video not found. It may be private or deleted.")
+                    val video = parse(body) ?: throw IOException("Video not found. It may be private or deleted.")
+                    saveToCache(cache, videoId, body, now)
+                    video
                 } finally {
                     conn.disconnect()
                 }
             }
         }
 
+    private fun saveToCache(cache: android.content.SharedPreferences, videoId: String, body: String, now: Long) {
+        val edit = cache.edit()
+        // Drop expired entries, and the oldest ones if the cache is full.
+        val entries = cache.all.mapNotNull { (k, v) ->
+            runCatching { k to JSONObject(v as String).getLong("t") }.getOrNull()
+        }
+        entries.filter { now - it.second !in 0 until CACHE_TTL_MS }.forEach { edit.remove(it.first) }
+        val fresh = entries.filter { now - it.second in 0 until CACHE_TTL_MS }.sortedBy { it.second }
+        fresh.take((fresh.size - CACHE_MAX + 1).coerceAtLeast(0)).forEach { edit.remove(it.first) }
+        edit.putString(videoId, JSONObject().put("t", now).put("b", body).toString())
+        edit.apply()
+    }
+
     private fun errorMessage(code: Int, body: String): String {
         val apiMsg = runCatching {
             JSONObject(body).getJSONObject("error").optString("message")
         }.getOrNull().orEmpty()
         return when {
-            code == 400 && apiMsg.contains("API key", ignoreCase = true) -> "Invalid API key. Check it in Settings."
-            code == 403 && apiMsg.contains("quota", ignoreCase = true) -> "Daily YouTube API quota used up. Try again tomorrow."
-            code == 403 -> "Access denied by YouTube API: ${apiMsg.ifBlank { "check your key restrictions" }}"
+            code == 400 && apiMsg.contains("API key", ignoreCase = true) -> "Link check is not available right now. Please try again later."
+            code == 403 && apiMsg.contains("quota", ignoreCase = true) -> "Today's link-check limit is used up. Please try again tomorrow, or fill the details by hand."
+            code == 403 -> "Link check is not available right now. Please try again later."
             else -> "YouTube API error $code${if (apiMsg.isNotBlank()) ": $apiMsg" else ""}"
         }
     }
