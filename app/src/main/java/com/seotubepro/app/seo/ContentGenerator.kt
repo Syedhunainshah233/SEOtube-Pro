@@ -33,14 +33,15 @@ object ContentGenerator {
     fun generate(req: GenerateRequest): GeneratedContent {
         val keyword = req.keyword.trim().ifEmpty { req.topic.trim() }
         val topic = req.topic.trim().ifEmpty { keyword }
-        val k = SeoText.toTitleCase(keyword)
+        val acronyms = acronymsOf(listOf(req.topic, req.keyword) + req.extraKeywords)
+        val k = smartCase(keyword, acronyms)
         val t = topic.trim()
         val seed = abs((keyword + topic).lowercase().hashCode()) + req.variant * 7
 
         val titles = pick(titleTemplates(req.tone), seed, 5).map { fill(it, k, t) }
             .map { limit(it, req.platform.titleMax ?: 100) }
             .distinct()
-        val hashtags = hashtags(req, keyword, topic)
+        val hashtags = hashtags(req, keyword, topic, acronyms)
         val hooks = pick(hookTemplates(req.tone), seed + 3, 4).map { fill(it, k, t) }
         val tags = if (req.platform.isYouTube) tags(keyword, topic, req.extraKeywords) else emptyList()
         val description = if (req.platform.isYouTube) youTubeDescription(req, k, t, hashtags)
@@ -166,20 +167,43 @@ object ContentGenerator {
         )
     }
 
-    private fun hashtags(req: GenerateRequest, keyword: String, topic: String): List<String> {
+    private val weakWords = setOf("tips", "tip", "the", "and", "for", "how", "with", "best", "video", "videos", "new")
+
+    private fun acronymsOf(texts: List<String>): Set<String> =
+        texts.flatMap { it.split(Regex("""[^\p{L}\p{N}]+""")) }
+            .filter { w -> w.length in 2..5 && w.any { it.isLetter() } && w.filter { it.isLetter() }.all { it.isUpperCase() } }
+            .map { it.lowercase() }
+            .toSet()
+
+    /** Title-cases words but keeps acronyms the user typed in capitals (GTA, PUBG, AI). */
+    private fun smartCase(text: String, acronyms: Set<String>): String =
+        text.trim().split(Regex("""\s+""")).filter { it.isNotEmpty() }.joinToString(" ") { w ->
+            if (w.lowercase() in acronyms) w.uppercase() else w.replaceFirstChar { it.uppercaseChar() }
+        }
+
+    private fun tag(text: String, acronyms: Set<String>): String? {
+        val parts = SeoText.words(text)
+        if (parts.isEmpty()) return null
+        val body = parts.joinToString("") { p -> if (p in acronyms) p.uppercase() else p.replaceFirstChar { it.uppercaseChar() } }
+        return if (body.length > 1) "#$body" else null
+    }
+
+    private fun hashtags(req: GenerateRequest, keyword: String, topic: String, acronyms: Set<String>): List<String> {
         val candidates = mutableListOf<String>()
-        SeoText.toHashtag(keyword)?.let { candidates += it }
-        SeoText.toHashtag(topic)?.let { candidates += it }
-        req.extraKeywords.forEach { e -> SeoText.toHashtag(e)?.let { candidates += it } }
-        SeoText.words(keyword).filter { it.length >= 3 }.forEach { w -> SeoText.toHashtag(w)?.let { candidates += it } }
-        SeoText.toHashtag("$keyword tips")?.let { candidates += it }
+        tag(keyword, acronyms)?.let { candidates += it }
+        tag(topic, acronyms)?.let { candidates += it }
+        req.extraKeywords.forEach { e -> tag(e, acronyms)?.let { candidates += it } }
+        val kwWords = SeoText.words(keyword)
+        if (kwWords.size >= 3) tag(kwWords.take(2).joinToString(" "), acronyms)?.let { candidates += it }
+        kwWords.filter { it.length >= 3 && it !in weakWords }.forEach { w -> tag(w, acronyms)?.let { candidates += it } }
+        if (kwWords.none { it.startsWith("tip") }) tag("$keyword tips", acronyms)?.let { candidates += it }
         when (req.platform) {
             Platform.YOUTUBE_SHORTS -> candidates.add(1.coerceAtMost(candidates.size), "#Shorts")
             Platform.TIKTOK -> candidates += "#LearnOnTikTok"
             Platform.INSTAGRAM -> candidates += "#Reels"
             else -> Unit
         }
-        val unique = candidates.distinctBy { it.lowercase() }
+        val unique = candidates.distinctBy { it.lowercase() }.filter { it.length <= 40 }
         return unique.take(req.platform.hashtagMax)
     }
 

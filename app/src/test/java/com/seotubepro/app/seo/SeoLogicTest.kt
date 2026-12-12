@@ -105,4 +105,13 @@ class SeoLogicTest {
         val e = r.items.first { it.name == SeoScorer.ENGAGEMENT }
         assertEquals(35.0, e.earned, 0.01)
     }
+
+    @Test
+    fun keepsAcronymsAndAvoidsDuplicateTips() {
+        val g = ContentGenerator.generate(GenerateRequest(Platform.YOUTUBE, "GTA 6 gameplay secrets", "gta 6 tips"))
+        assertTrue(g.titles.first(), g.titles.first().contains("GTA 6 Tips"))
+        assertTrue(g.hashtags.toString(), "#GTA6Tips" in g.hashtags)
+        assertFalse(g.hashtags.toString(), g.hashtags.any { it.contains("TipsTips") })
+        assertFalse(g.hashtags.toString(), "#Tips" in g.hashtags)
+    }
 }

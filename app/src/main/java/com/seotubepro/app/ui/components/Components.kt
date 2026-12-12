@@ -221,7 +221,6 @@ fun HeroCard(
             .drawBehind {
                 drawCircle(Color.White.copy(alpha = 0.12f), radius = size.height * 0.75f, center = Offset(size.width * 1.02f, -size.height * 0.05f))
                 drawCircle(Color.White.copy(alpha = 0.08f), radius = size.height * 0.45f, center = Offset(size.width * 0.78f, size.height * 1.05f))
-                drawCircle(Color.White.copy(alpha = 0.10f), radius = size.height * 0.12f, center = Offset(size.width * 0.08f, size.height * 0.15f))
             }
             .shimmerSweep(shimmer, 0.22f)
             .padding(20.dp),
