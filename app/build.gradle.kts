@@ -9,7 +9,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.seotubepro.app"
+        applicationId = "com.syedtechdevelopers.seotubepro"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
