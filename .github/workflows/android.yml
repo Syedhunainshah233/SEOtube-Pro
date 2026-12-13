@@ -50,6 +50,20 @@ jobs:
           ./gradlew --no-daemon bundleRelease
           cp app/build/outputs/bundle/release/app-release.aab SEOtube-Pro-release-unsigned.aab
 
+      - name: Sign release AAB with the upload key (only if the secrets are set)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > upload.jks
+            cp SEOtube-Pro-release-unsigned.aab SEOtube-Pro-release.aab
+            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.jks \
+              -storepass "$KEYSTORE_PASSWORD" SEOtube-Pro-release.aab "$KEY_ALIAS"
+            rm upload.jks
+          fi
+
       - name: Fail if tests failed
         if: steps.tests.outcome == 'failure'
         run: echo "::warning::Unit or screenshot tests failed. See the test-report artifact."
@@ -66,7 +80,8 @@ jobs:
         run: |
           gh release delete test-build --yes --cleanup-tag || true
           shots=$(ls app/build/outputs/roborazzi/*.png 2>/dev/null || true)
-          gh release create test-build SEOtube-Pro-test.apk SEOtube-Pro-release-unsigned.aab $shots \
+          aab=$(ls SEOtube-Pro-release.aab 2>/dev/null || echo SEOtube-Pro-release-unsigned.aab)
+          gh release create test-build SEOtube-Pro-test.apk $aab $shots \
             --prerelease \
             --target "$GITHUB_SHA" \
             --title "SEOtube Pro test build" \
