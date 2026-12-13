@@ -143,7 +143,12 @@ internal fun AppRoot(
     AuroraBackground {
         Scaffold(
             containerColor = Color.Transparent,
-            topBar = { Header() },
+            topBar = {
+                Column {
+                    Header()
+                    BannerAd(BuildConfig.AD_BANNER_TOP)
+                }
+            },
             bottomBar = {
                 Column {
                     BannerAd(BuildConfig.AD_BANNER_BOTTOM)

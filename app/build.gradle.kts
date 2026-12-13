@@ -35,14 +35,14 @@ android {
         }
         release {
             // Real SEOtube Pro AdMob units.
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-8064134362670148~5706456818"
-            buildConfigField("String", "AD_BANNER_TOP", "\"ca-app-pub-8064134362670148/8315987480\"")
-            buildConfigField("String", "AD_BANNER_BOTTOM", "\"ca-app-pub-8064134362670148/3080293474\"")
-            buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-8064134362670148/4553157248\"")
-            buildConfigField("String", "AD_REWARDED_INTERSTITIAL", "\"ca-app-pub-8064134362670148/8300830568\"")
-            buildConfigField("String", "AD_REWARDED", "\"ca-app-pub-8064134362670148/5674667223\"")
-            buildConfigField("String", "AD_NATIVE", "\"ca-app-pub-8064134362670148/5483095539\"")
-            buildConfigField("String", "AD_APP_OPEN", "\"ca-app-pub-8064134362670148/9667376415\"")
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-7604050653942088~9478995533"
+            buildConfigField("String", "AD_BANNER_TOP", "\"ca-app-pub-7604050653942088/6311720805\"")
+            buildConfigField("String", "AD_BANNER_BOTTOM", "\"ca-app-pub-7604050653942088/8493216920\"")
+            buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-7604050653942088/7180135252\"")
+            buildConfigField("String", "AD_REWARDED_INTERSTITIAL", "\"ca-app-pub-7604050653942088/9176064000\"")
+            buildConfigField("String", "AD_REWARDED", "\"ca-app-pub-7604050653942088/7862982334\"")
+            buildConfigField("String", "AD_NATIVE", "\"ca-app-pub-7604050653942088/6614973138\"")
+            buildConfigField("String", "AD_APP_OPEN", "\"ca-app-pub-7604050653942088/2395033236\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

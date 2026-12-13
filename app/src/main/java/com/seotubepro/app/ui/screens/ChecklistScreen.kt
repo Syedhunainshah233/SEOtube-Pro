@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.seotubepro.app.BuildConfig
 import com.seotubepro.app.ads.AdsManager
-import com.seotubepro.app.ads.BannerAd
 import com.seotubepro.app.ads.findActivity
 import com.seotubepro.app.seo.Checklists
 import com.seotubepro.app.seo.Platform
@@ -102,7 +101,6 @@ fun ChecklistScreen(modifier: Modifier = Modifier) {
             iconRes = R.drawable.app_logo,
             modifier = Modifier.appear(0),
         )
-        BannerAd(BuildConfig.AD_BANNER_TOP)
         PlatformSelector(platform, { platform = it }, Modifier.appear(1))
         Notice(Checklists.summary(platform), Neon.Red, Modifier.appear(2))
 
