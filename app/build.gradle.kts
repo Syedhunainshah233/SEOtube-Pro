@@ -21,28 +21,41 @@ android {
         buildConfigField("String", "YT_API_KEY", "\"$ytKey\"")
     }
 
+    // ADS SWITCH: every build (debug AND release / Play closed testing) uses Google's TEST ads.
+    // When the owner says the app is live, set USE_REAL_ADS = true in gradle.properties.
+    val useRealAds = (project.findProperty("USE_REAL_ADS") as String?)?.toBoolean() == true
+    val testAds = mapOf(
+        "APP_ID" to "ca-app-pub-3940256099942544~3347511713",
+        "AD_BANNER_TOP" to "ca-app-pub-3940256099942544/9214589741",
+        "AD_BANNER_BOTTOM" to "ca-app-pub-3940256099942544/9214589741",
+        "AD_INTERSTITIAL" to "ca-app-pub-3940256099942544/1033173712",
+        "AD_REWARDED_INTERSTITIAL" to "ca-app-pub-3940256099942544/5354046379",
+        "AD_REWARDED" to "ca-app-pub-3940256099942544/5224354917",
+        "AD_NATIVE" to "ca-app-pub-3940256099942544/2247696110",
+        "AD_APP_OPEN" to "ca-app-pub-3940256099942544/9257395921",
+    )
+    // Real SEOtube Pro AdMob units (account pub-7604050653942088). Used only for release when USE_REAL_ADS=true.
+    val realAds = mapOf(
+        "APP_ID" to "ca-app-pub-7604050653942088~9478995533",
+        "AD_BANNER_TOP" to "ca-app-pub-7604050653942088/6311720805",
+        "AD_BANNER_BOTTOM" to "ca-app-pub-7604050653942088/8493216920",
+        "AD_INTERSTITIAL" to "ca-app-pub-7604050653942088/7180135252",
+        "AD_REWARDED_INTERSTITIAL" to "ca-app-pub-7604050653942088/9176064000",
+        "AD_REWARDED" to "ca-app-pub-7604050653942088/7862982334",
+        "AD_NATIVE" to "ca-app-pub-7604050653942088/6614973138",
+        "AD_APP_OPEN" to "ca-app-pub-7604050653942088/2395033236",
+    )
+    fun com.android.build.api.dsl.ApplicationBuildType.useAds(ids: Map<String, String>) {
+        manifestPlaceholders["admobAppId"] = ids.getValue("APP_ID")
+        ids.filterKeys { it != "APP_ID" }.forEach { (k, v) -> buildConfigField("String", k, "\"$v\"") }
+    }
+
     buildTypes {
         debug {
-            // Google's official TEST ads. Safe to click while testing.
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
-            buildConfigField("String", "AD_BANNER_TOP", "\"ca-app-pub-3940256099942544/9214589741\"")
-            buildConfigField("String", "AD_BANNER_BOTTOM", "\"ca-app-pub-3940256099942544/9214589741\"")
-            buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-3940256099942544/1033173712\"")
-            buildConfigField("String", "AD_REWARDED_INTERSTITIAL", "\"ca-app-pub-3940256099942544/5354046379\"")
-            buildConfigField("String", "AD_REWARDED", "\"ca-app-pub-3940256099942544/5224354917\"")
-            buildConfigField("String", "AD_NATIVE", "\"ca-app-pub-3940256099942544/2247696110\"")
-            buildConfigField("String", "AD_APP_OPEN", "\"ca-app-pub-3940256099942544/9257395921\"")
+            useAds(testAds)
         }
         release {
-            // Real SEOtube Pro AdMob units.
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-7604050653942088~9478995533"
-            buildConfigField("String", "AD_BANNER_TOP", "\"ca-app-pub-7604050653942088/6311720805\"")
-            buildConfigField("String", "AD_BANNER_BOTTOM", "\"ca-app-pub-7604050653942088/8493216920\"")
-            buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-7604050653942088/7180135252\"")
-            buildConfigField("String", "AD_REWARDED_INTERSTITIAL", "\"ca-app-pub-7604050653942088/9176064000\"")
-            buildConfigField("String", "AD_REWARDED", "\"ca-app-pub-7604050653942088/7862982334\"")
-            buildConfigField("String", "AD_NATIVE", "\"ca-app-pub-7604050653942088/6614973138\"")
-            buildConfigField("String", "AD_APP_OPEN", "\"ca-app-pub-7604050653942088/2395033236\"")
+            useAds(if (useRealAds) realAds else testAds)
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
