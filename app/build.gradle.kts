@@ -12,8 +12,8 @@ android {
         applicationId = "com.syedtechdevelopers.seotubepro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         // Optional: a YouTube Data API key baked in at build time (GitHub secret YT_API_KEY).
         // Users can also paste their own key in Settings.
